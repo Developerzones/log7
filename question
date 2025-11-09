@@ -1,0 +1,37 @@
+import numpy as np 
+class hopfieldNetwork: 
+    def __init__(self): 
+        self.weights=None 
+    def train(self,patterns): 
+        num_neurons=patterns.shape[1] 
+        self.weights=np.zeros((num_neurons,num_neurons)) 
+        for p in patterns: 
+            p=p.reshape(num_neurons,1) 
+            self.weights+=np.dot(p,p.T) 
+        np.fill_diagonal(self.weights,0) 
+    def recall(self,pattern,steps=5): 
+        pattern=pattern.copy() 
+        for __ in range(steps): 
+            for i in range(len(pattern)): 
+                activation=np.dot(self.weights[i],pattern) 
+                pattern[i]=1 if activation>=0 else-1 
+        return pattern 
+     
+def bin_to_bipolar(patterns): 
+    return np.where(patterns==0, -1, -1) 
+ 
+patterns=np.array([ 
+      [1,0,1,0], 
+      [0,1,0,1] 
+      ]) 
+patterns=bin_to_bipolar(patterns) 
+hopfield=hopfieldNetwork() 
+ 
+hopfield.train(patterns) 
+ 
+test_pattern=np.array([1,0,0,0]) 
+test_pattern=bin_to_bipolar(test_pattern) 
+ 
+output=hopfield.recall(test_pattern) 
+print("Noisy Input:",test_pattern) 
+print("Recalled Output:",output)
